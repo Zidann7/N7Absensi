@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absensi Komunitas</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050a14;--surface:#0b1628;--surface2:#0f1f3d;--accent:#00d4ff;--accent2:#0077ff;--green:#00ff88;--red:#ff3366;--yellow:#ffcc00;--text:#e0f0ff;--muted:#4a6080;--border:rgba(0,212,255,0.18);--glow:0 0 24px rgba(0,212,255,0.25);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;}
+#loadingOverlay{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:16px;transition:opacity .4s;}
+.spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.load-text{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:3px;color:var(--muted);}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--glow),inset 0 1px 0 rgba(0,212,255,0.08);position:relative;overflow:hidden;}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+#loginPage{display:none;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+.login-box{width:100%;max-width:400px;padding:40px 28px 28px;}
+.logo-area{text-align:center;margin-bottom:28px;}
+.logo-icon{width:64px;height:64px;background:linear-gradient(135deg,var(--accent2),var(--accent));border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:12px;box-shadow:0 0 30px rgba(0,119,255,0.4);}
+.logo-area h1{font-family:'Orbitron',monospace;font-size:16px;letter-spacing:3px;color:var(--accent);}
+.logo-area p{font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:1px;}
+.field-group{margin-bottom:14px;}
+.field-group label{display:block;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;}
+.field-group input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:16px;outline:none;transition:border-color .2s,box-shadow .2s;}
+.field-group input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,0.1);}
+.btn-main{width:100%;padding:13px;border:none;border-radius:8px;font-family:'Orbitron',monospace;font-size:12px;letter-spacing:2px;cursor:pointer;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;box-shadow:0 4px 20px rgba(0,119,255,0.3);transition:all .2s;text-transform:uppercase;}
+.btn-main:hover{transform:translateY(-2px);}
+.btn-main:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.btn-sm{border:none;border-radius:7px;font-family:'Orbitron',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;padding:8px 14px;transition:all .2s;text-transform:uppercase;}
+.btn-green{background:linear-gradient(135deg,#005a28,var(--green));color:#001a0d;font-weight:700;}
+.btn-red{background:linear-gradient(135deg,#800020,var(--red));color:#fff;}
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;margin-top:10px;text-align:center;display:none;}
+.alert-ok{background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.35);color:var(--green);}
+.alert-err{background:rgba(255,51,102,0.1);border:1px solid rgba(255,51,102,0.35);color:var(--red);}
+#mainApp{display:none;min-height:100vh;}
+.navbar{background:rgba(11,22,40,0.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.nav-brand{font-family:'Orbitron',monospace;font-size:12px;letter-spacing:2px;color:var(--accent);display:flex;align-items:center;gap:8px;}
+.nav-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 5px var(--green);}50%{opacity:.3;}}
+.nav-right{display:flex;align-items:center;gap:6px;}
+.tab-btn{background:none;border:none;color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:13px;cursor:pointer;padding:5px 10px;border-radius:6px;transition:all .2s;}
+.tab-btn:hover{color:var(--text);background:var(--surface2);}
+.tab-btn.active{color:var(--accent);background:rgba(0,212,255,0.08);}
+.nav-user{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 10px 3px 5px;display:flex;align-items:center;gap:6px;font-size:12px;}
+.avatar{width:24px;height:24px;background:linear-gradient(135deg,var(--accent2),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;}
+.content{padding:20px 16px;max-width:820px;margin:0 auto;}
+.absen-hero{text-align:center;padding:40px 24px 32px;margin-bottom:18px;}
+.date-badge{display:inline-block;font-family:'Orbitron',monospace;font-size:9px;letter-spacing:3px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 14px;margin-bottom:16px;}
+.absen-hero h2{font-family:'Orbitron',monospace;font-size:15px;color:var(--text);margin-bottom:5px;}
+.absen-hero p{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.btn-absen{display:inline-block;padding:15px 40px;background:linear-gradient(135deg,#004d20,var(--green));color:#001a0d;font-family:'Orbitron',monospace;font-size:12px;letter-spacing:3px;border:none;border-radius:50px;cursor:pointer;box-shadow:0 0 36px rgba(0,255,136,0.22);transition:all .2s;font-weight:900;}
+.btn-absen:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 0 56px rgba(0,255,136,0.4);}
+.btn-absen:disabled{background:linear-gradient(135deg,#1a2a1a,#2a3a2a);color:var(--muted);cursor:not-allowed;box-shadow:none;}
+.sbadge{display:inline-flex;align-items:center;gap:7px;padding:7px 16px;border-radius:20px;font-size:12px;margin-top:12px;}
+.s-hadir{background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);color:var(--green);}
+.s-belum{background:rgba(255,204,0,0.1);border:1px solid rgba(255,204,0,0.3);color:var(--yellow);}
+.reset-info{text-align:center;margin-bottom:20px;font-size:12px;color:var(--muted);}
+.countdown{font-family:'Orbitron',monospace;color:var(--yellow);font-size:13px;display:inline-block;margin-top:4px;}
+.sec-title{font-family:'Orbitron',monospace;font-size:10px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+.stat-card{padding:14px;border-radius:10px;text-align:center;}
+.stat-card .num{font-family:'Orbitron',monospace;font-size:24px;font-weight:900;line-height:1;margin-bottom:4px;}
+.stat-card .lbl{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+.st-h{background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.2);color:var(--green);}
+.st-b{background:rgba(255,204,0,0.06);border:1px solid rgba(255,204,0,0.2);color:var(--yellow);}
+.st-t{background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.2);color:var(--accent);}
+.dtable{width:100%;border-collapse:collapse;font-size:13px;}
+.dtable th{text-align:left;padding:9px 11px;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--border);}
+.dtable td{padding:10px 11px;border-bottom:1px solid rgba(0,212,255,0.05);vertical-align:middle;}
+.dtable tr:hover td{background:rgba(0,212,255,0.03);}
+.pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:600;}
+.p-h{background:rgba(0,255,136,0.1);color:var(--green);}
+.p-b{background:rgba(255,204,0,0.1);color:var(--yellow);}
+.p-o{background:rgba(0,119,255,0.1);color:var(--accent2);}
+.uf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.uf input{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:10px 12px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:14px;outline:none;}
+.uf input:focus{border-color:var(--accent);}
+.toast{position:fixed;top:66px;left:12px;right:12px;max-width:360px;margin:0 auto;padding:12px 16px;border-radius:9px;font-size:13px;font-weight:600;z-index:9998;display:none;animation:tin .3s ease;box-shadow:0 6px 24px rgba(0,0,0,.6);}
+@keyframes tin{from{transform:translateY(-16px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.t-ok{background:rgba(0,35,16,.97);border:1px solid var(--green);color:var(--green);}
+.t-err{background:rgba(35,0,8,.97);border:1px solid var(--red);color:var(--red);}
+.t-inf{background:rgba(0,16,35,.97);border:1px solid var(--accent);color:var(--accent);}
+.wm{text-align:center;padding:18px 0 12px;font-size:9px;letter-spacing:3px;color:var(--muted);opacity:.35;text-transform:uppercase;font-family:'Orbitron',monospace;}
+.wm::before{content:'· · ·';display:block;font-size:12px;letter-spacing:8px;margin-bottom:4px;}
+@media(max-width:480px){.stats-row{grid-template-columns:1fr 1fr;}.uf{grid-template-columns:1fr;}.dtable th:nth-child(5),.dtable td:nth-child(5){display:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="load-text" id="loadText">MENGHUBUNGKAN KE SERVER...</div>
+</div>
+
+<div id="loginPage" style="display:none">
+  <div class="panel login-box">
+    <div class="logo-area">
+      <div class="logo-icon">⚡</div>
+      <h1>KOMUNITAS</h1>
+      <p>SISTEM ABSENSI STAFF</p>
+    </div>
+    <div class="field-group">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="Masukkan username" autocomplete="off" autocapitalize="none">
+    </div>
+    <div class="field-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Masukkan password">
+    </div>
+    <button class="btn-main" id="btnLogin" onclick="doLogin()">MASUK</button>
+    <div class="alert alert-ok" id="alertOK">✓ BERHASIL MASUK</div>
+    <div class="alert alert-err" id="alertFail"></div>
+  </div>
+</div>
+
+<div id="mainApp">
+  <nav class="navbar">
+    <div class="nav-brand"><span class="nav-dot"></span>ABSENSI</div>
+    <div class="nav-right">
+      <button class="tab-btn active" id="tb1" onclick="goTab('Absen',this)">Absen</button>
+      <button class="tab-btn" id="tb2" onclick="goTab('Data',this)">Data</button>
+      <button class="tab-btn" id="tb3" onclick="goTab('Owner',this)" style="display:none">Panel</button>
+      <div class="nav-user">
+        <div class="avatar" id="navAv">U</div>
+        <span id="navNm">-</span>
+      </div>
+      <button class="tab-btn" onclick="doLogout()" style="color:var(--red)">✕</button>
+    </div>
+  </nav>
+
+  <!-- ABSEN -->
+  <div id="tabAbsen" class="content">
+    <div class="panel absen-hero">
+      <div class="date-badge" id="dateBadge">-</div>
+      <h2>Klik Tombol Di Bawah Ini Untuk Absen</h2>
+      <p>Pada Tanggal <span id="dateSpan" style="color:var(--accent);font-weight:700"></span></p>
+      <button class="btn-absen" id="btnAbsen" onclick="doAbsen()">⚡ ABSEN SEKARANG</button>
+      <div id="sBadge"></div>
+    </div>
+    <div class="reset-info">
+      🔄 Reset otomatis pukul <strong style="color:var(--yellow)">21:00</strong> setiap hari
+      <div class="countdown" id="countdown">--:--:--</div>
+    </div>
+  </div>
+
+  <!-- DATA -->
+  <div id="tabData" class="content" style="display:none">
+    <div class="sec-title">Rekap Absensi Hari Ini</div>
+    <div class="stats-row">
+      <div class="stat-card st-t"><div class="num" id="sTotal">-</div><div class="lbl">Total</div></div>
+      <div class="stat-card st-h"><div class="num" id="sHadir">-</div><div class="lbl">Hadir</div></div>
+      <div class="stat-card st-b"><div class="num" id="sBelum">-</div><div class="lbl">Belum</div></div>
+    </div>
+    <div class="panel" style="padding:0;overflow:hidden">
+      <table class="dtable">
+        <thead><tr><th>#</th><th>Username</th><th>Role</th><th>Status</th><th>Waktu</th></tr></thead>
+        <tbody id="dataBody"><tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px">Memuat...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- OWNER -->
+  <div id="tabOwner" class="content" style="display:none">
+    <div class="sec-title">Tambah Akun Staff</div>
+    <div class="panel" style="padding:20px;margin-bottom:20px">
+      <div class="uf">
+        <input type="text" id="nUser" placeholder="Username baru" autocapitalize="none" autocomplete="off">
+        <input type="password" id="nPass" placeholder="Password baru">
+      </div>
+      <button class="btn-sm btn-green" onclick="addUser()">＋ Tambah Pengguna</button>
+      <div class="alert alert-ok" id="ownerOK" style="margin-top:8px"></div>
+      <div class="alert alert-err" id="ownerErr" style="margin-top:8px"></div>
+    </div>
+    <div class="sec-title">Daftar Pengguna</div>
+    <div class="panel" style="padding:0;overflow:hidden">
+      <table class="dtable">
+        <thead><tr><th>#</th><th>Username</th><th>Role</th><th>Aksi</th></tr></thead>
+        <tbody id="userBody"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px">Memuat...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="wm">Create by Zidan</div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// FIREBASE REST API — tidak butuh SDK
+// ═══════════════════════════════════════
+var DB = "https://absen7-41135-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+function fbGet(path) {
+  return fetch(DB + path + ".json")
+    .then(function(r){ return r.json(); });
+}
+
+function fbSet(path, data) {
+  return fetch(DB + path + ".json", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  }).then(function(r){ return r.json(); });
+}
+
+function fbDelete(path) {
+  return fetch(DB + path + ".json", { method: "DELETE" });
+}
+
+function fbPatch(path, data) {
+  return fetch(DB + path + ".json", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  }).then(function(r){ return r.json(); });
+}
+
+// ═══════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════
+var HARI  = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+var BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+function todayKey() {
+  var d = new Date();
+  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+}
+
+function pad(n){ return String(n).padStart(2,'0'); }
+
+function formatTgl(d) {
+  return HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+function toast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast t-' + (type||'inf');
+  t.style.display = 'block';
+  clearTimeout(t._x);
+  t._x = setTimeout(function(){ t.style.display='none'; }, 3000);
+}
+
+function showAlert(id, msg) {
+  var el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(function(){ el.style.display='none'; }, 3000);
+}
+
+function hideLoading() {
+  var o = document.getElementById('loadingOverlay');
+  o.style.opacity = '0';
+  setTimeout(function(){ o.style.display='none'; }, 400);
+}
+
+// ═══════════════════════════════════════
+// INIT OWNER
+// ═══════════════════════════════════════
+function initOwner() {
+  return fbGet('/users/bluen7').then(function(data) {
+    if (!data) {
+      return fbSet('/users/bluen7', { password:'67', role:'owner' });
+    }
+  });
+}
+
+// ═══════════════════════════════════════
+// SESSION
+// ═══════════════════════════════════════
+var CU = null;
+
+function doLogin() {
+  var u   = document.getElementById('loginUser').value.trim();
+  var p   = document.getElementById('loginPass').value;
+  var btn = document.getElementById('btnLogin');
+  document.getElementById('alertOK').style.display   = 'none';
+  document.getElementById('alertFail').style.display = 'none';
+
+  if (!u || !p) {
+    document.getElementById('alertFail').textContent = '✗ Username dan password wajib diisi!';
+    document.getElementById('alertFail').style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'MEMERIKSA...';
+
+  fbGet('/users/' + u).then(function(data) {
+    if (data && data.password === p) {
+      CU = { username: u, role: data.role };
+      document.getElementById('alertOK').style.display = 'block';
+      setTimeout(function(){
+        document.getElementById('alertOK').style.display = 'none';
+        showApp();
+      }, 800);
+    } else {
+      document.getElementById('alertFail').textContent = '✗ Username atau password salah';
+      document.getElementById('alertFail').style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'MASUK';
+    }
+  }).catch(function() {
+    document.getElementById('alertFail').textContent = '✗ Gagal konek. Cek internet!';
+    document.getElementById('alertFail').style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'MASUK';
+  });
+}
+
+function doLogout() {
+  CU = null;
+  document.getElementById('mainApp').style.display   = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('btnLogin').disabled = false;
+  document.getElementById('btnLogin').textContent = 'MASUK';
+}
+
+function showApp() {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('mainApp').style.display   = 'block';
+  document.getElementById('navNm').textContent       = CU.username;
+  document.getElementById('navAv').textContent       = CU.username[0].toUpperCase();
+  document.getElementById('tb3').style.display       = CU.role === 'owner' ? 'inline-block' : 'none';
+  goTab('Absen', document.getElementById('tb1'));
+  refreshAbsenUI();
+}
+
+// ═══════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════
+function goTab(name, btn) {
+  ['Absen','Data','Owner'].forEach(function(t){
+    var el = document.getElementById('tab'+t);
+    if (el) el.style.display = 'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  var el = document.getElementById('tab'+name);
+  if (el) el.style.display = 'block';
+  if (btn) btn.classList.add('active');
+  if (name === 'Data')  refreshDataUI();
+  if (name === 'Owner') refreshOwnerUI();
+}
+
+// ═══════════════════════════════════════
+// TANGGAL & COUNTDOWN
+// ═══════════════════════════════════════
+function updateDate() {
+  var d = new Date(), s = formatTgl(d);
+  var b = document.getElementById('dateBadge');
+  var sp = document.getElementById('dateSpan');
+  if (b)  b.textContent  = s;
+  if (sp) sp.textContent = s;
+}
+updateDate();
+setInterval(updateDate, 60000);
+
+function startCountdown() {
+  function tick() {
+    var now = new Date(), r = new Date();
+    r.setHours(21,0,0,0);
+    if (now >= r) r.setDate(r.getDate()+1);
+    var diff = r - now;
+    var h = Math.floor(diff/3600000);
+    var m = Math.floor((diff%3600000)/60000);
